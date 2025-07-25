@@ -1,0 +1,5 @@
+openai-agents
+openai
+django
+
+mcp-server-fetch
