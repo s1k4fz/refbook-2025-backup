@@ -37,89 +37,76 @@
       <!-- 内容布局 -->
       <div class="content-layout">
         <!-- 左列 -->
-        <div class="left-column">
+        <div class="left-column" ref="leftColumn">
           <!-- 今日计划卡片 -->
-          <div class="card plan-card-wrapper">
+          <div class="card today-plan-card">
             <div class="card-header">
-              <div class="card-title-section">
-                <el-icon class="card-icon"><Calendar /></el-icon>
-                <h2 class="card-title">今日计划</h2>
+              <h2 class="card-title">今日计划</h2>
+              <div class="progress-indicator">
+                <span class="progress-text">进度 1/3</span>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 33%"></div>
+                </div>
               </div>
-              <div class="card-stats">
-                <span class="progress-text">2/5 完成</span>
-                <div class="progress-ring">
-                  <svg width="24" height="24" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" stroke="#2C2C2E" stroke-width="2" fill="none"/>
-                    <circle cx="12" cy="12" r="10" stroke="#007AFF" stroke-width="2" fill="none"
-                            stroke-dasharray="25.1" stroke-dashoffset="15.1" stroke-linecap="round"
-                            transform="rotate(-90 12 12)"/>
-                  </svg>
+            </div>
+            <!-- 精简后的卡片主体 -->
+            <div class="plan-card">
+              <!-- 单行元信息：图标 · 计划名称 · 时长 · 状态 -->
+              <div class="plan-header-inline">
+                <el-icon class="plan-icon"><Calendar /></el-icon>
+                <span class="plan-name">Web3学习规划</span>
+                <span class="plan-duration">预计 45分钟</span>
+                <span class="status-badge in-progress">进行中</span>
+              </div>
+              <!-- 正文内容区域 -->
+              <div class="plan-content-area">
+                <div class="day-title-section">
+                  <el-icon class="day-icon"><Clock /></el-icon>
+                  <span class="day-title">第一天</span>
+                </div>
+                <div class="task-line">• 阅读：区块基础</div>
+                <div class="task-line">• 任务：理解关键概念</div>
+                <div class="task-line">• 时间建议：30分钟阅读+15分钟任务</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 两个正方形卡片 -->
+          <div class="square-cards-row">
+            <!-- 参考书生成模块卡片 -->
+            <div class="card square-card refbook-card">
+              <div class="square-card-content">
+                <div class="module-header">
+                  <el-icon class="module-icon"><Document /></el-icon>
+                  <h3 class="square-card-title">参考书生成</h3>
+                </div>
+                <div class="module-description">
+                  基于多智能体协作<br/>生成个性化学习资料
+                </div>
+                <div class="module-action">
+                  <button class="module-btn" @click="$router.push('/refbook')">
+                    <el-icon><Document /></el-icon>
+                    <span>创建参考书</span>
+                  </button>
                 </div>
               </div>
             </div>
             
-            <div class="plan-content">
-              <!-- 当前学习计划 -->
-              <div class="current-plan">
-                <div class="plan-header">
-                  <div class="plan-info">
-                    <span class="plan-name">Web3学习规划</span>
-                    <span class="plan-status active">进行中</span>
-                  </div>
-                  <span class="plan-day">第1天 / 共15天</span>
+            <!-- AI智能解题模块卡片 -->
+            <div class="card square-card teacherai-card">
+              <div class="square-card-content">
+                <div class="module-header">
+                  <el-icon class="module-icon"><Edit /></el-icon>
+                  <h3 class="square-card-title">AI智能解题</h3>
                 </div>
-                
-                <!-- 今日任务列表 -->
-                <div class="today-tasks">
-                  <div class="task-item completed">
-                    <div class="task-checkbox checked">
-                      <el-icon><Check /></el-icon>
-                    </div>
-                    <div class="task-content">
-                      <span class="task-title">阅读：区块链基础概念</span>
-                      <span class="task-meta">30分钟 • 已完成</span>
-                    </div>
-                  </div>
-                  
-                  <div class="task-item completed">
-                    <div class="task-checkbox checked">
-                      <el-icon><Check /></el-icon>
-                    </div>
-                    <div class="task-content">
-                      <span class="task-title">练习：理解关键概念</span>
-                      <span class="task-meta">15分钟 • 已完成</span>
-                    </div>
-                  </div>
-                  
-                  <div class="task-item">
-                    <div class="task-checkbox"></div>
-                    <div class="task-content">
-                      <span class="task-title">观看：去中心化原理视频</span>
-                      <span class="task-meta">20分钟 • 待完成</span>
-                    </div>
-                  </div>
-                  
-                  <div class="task-item">
-                    <div class="task-checkbox"></div>
-                    <div class="task-content">
-                      <span class="task-title">总结：今日学习要点</span>
-                      <span class="task-meta">10分钟 • 待完成</span>
-                    </div>
-                  </div>
-                  
-                  <div class="task-item">
-                    <div class="task-checkbox"></div>
-                    <div class="task-content">
-                      <span class="task-title">预习：明日学习内容</span>
-                      <span class="task-meta">5分钟 • 待完成</span>
-                    </div>
-                  </div>
+                <div class="module-description">
+                  多轮审校机制<br/>确保高准确度讲解
                 </div>
-                
-                <!-- 底部操作 -->
-                <div class="plan-actions">
-                  <button class="action-btn primary">继续学习</button>
-                  <button class="action-btn secondary">查看详情</button>
+                <div class="module-action">
+                  <button class="module-btn" @click="$router.push('/teacherai')">
+                    <el-icon><Edit /></el-icon>
+                    <span>拍照解题</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -129,121 +116,82 @@
         <!-- 右列 -->
         <div class="right-column">
           <!-- 个人参考书卡片 -->
-          <div class="card reference-card-wrapper">
+          <div class="card" ref="rightCard">
             <div class="card-header">
-              <div class="card-title-section">
-                <el-icon class="card-icon"><Document /></el-icon>
-                <h2 class="card-title">个人参考书</h2>
-              </div>
-              <div class="card-actions">
-                <button class="icon-btn">
-                  <el-icon><Plus /></el-icon>
-                </button>
-                <button class="icon-btn">
-                  <el-icon><Setting /></el-icon>
-                </button>
-              </div>
+              <h2 class="card-title">个人参考书</h2>
+              <div class="books-count">2本在读</div>
             </div>
             
-            <div class="reference-content">
-              <!-- Web3快捷入门 -->
-              <div class="reference-book">
-                <div class="book-header">
+            <!-- Web3快捷入门 -->
+            <div class="reference-book">
+              <div class="book-header">
+                <div class="book-meta">
+                  <el-icon class="book-icon"><Document /></el-icon>
                   <div class="book-info">
                     <h3 class="book-title">Web3快捷入门</h3>
-                    <div class="book-meta">
-                      <span class="chapter-count">共12章</span>
-                      <span class="reading-progress">已读 3章</span>
-                      <span class="difficulty easy">入门级</span>
-                    </div>
-                  </div>
-                  <div class="book-progress">
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 25%"></div>
-                    </div>
-                    <span class="progress-percent">25%</span>
+                    <span class="book-stats">8章节 · 已读 1/8</span>
                   </div>
                 </div>
-                
-                <div class="chapter-item current">
-                  <div class="chapter-marker"></div>
-                  <div class="chapter-content">
-                    <div class="chapter-header">
-                      <span class="chapter-question">什么是区块链？</span>
-                      <span class="chapter-tag current">第4章 • 当前</span>
-                    </div>
-                    <p class="chapter-text">
-                      区块链是一种去中心化的账本技术，通过链式结构记录数据，确保信息公开透明、不可篡改，实现无需中介的可信协作与价值传递。
-                    </p>
-                    <div class="chapter-actions">
-                      <span class="reading-time">
-                        <el-icon><Clock /></el-icon>
-                        预计阅读时间：8分钟
-                      </span>
-                      <button class="continue-reading">继续阅读</button>
-                    </div>
+                <div class="book-progress">
+                  <div class="circular-progress">
+                    <svg width="32" height="32">
+                      <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
+                      <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
+                        stroke-dasharray="87.9" stroke-dashoffset="75.2" transform="rotate(-90 16 16)"></circle>
+                    </svg>
+                    <span class="progress-percent">12%</span>
                   </div>
                 </div>
               </div>
+              <div class="chapter-item">
+                <div class="chapter-header">
+                  <span class="chapter-question">什么是区块链？</span>
+                  <span class="chapter-tag current">第一章</span>
+                </div>
+                <p class="chapter-content">
+                  区块链是一种去中心化的账本技术，通过链式结构记录数据，确保信息公开透明、不可篡改...
+                </p>
+                <div class="chapter-actions">
+                  <button class="chapter-btn">继续阅读</button>
+                  <span class="reading-time">5分钟阅读</span>
+                </div>
+              </div>
+            </div>
 
-              <div class="book-divider"></div>
+            <div class="divider"></div>
 
-              <!-- 金融学快速入门 -->
-              <div class="reference-book">
-                <div class="book-header">
+            <!-- 金融学快速入门 -->
+            <div class="reference-book">
+              <div class="book-header">
+                <div class="book-meta">
+                  <el-icon class="book-icon"><Document /></el-icon>
                   <div class="book-info">
                     <h3 class="book-title">金融学快速入门</h3>
-                    <div class="book-meta">
-                      <span class="chapter-count">共20章</span>
-                      <span class="reading-progress">已读 8章</span>
-                      <span class="difficulty medium">进阶级</span>
-                    </div>
-                  </div>
-                  <div class="book-progress">
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 40%"></div>
-                    </div>
-                    <span class="progress-percent">40%</span>
+                    <span class="book-stats">12章节 · 已读 8/12</span>
                   </div>
                 </div>
-                
-                <div class="chapter-item">
-                  <div class="chapter-marker completed"></div>
-                  <div class="chapter-content">
-                    <div class="chapter-header">
-                      <span class="chapter-question">量化宽松是什么？</span>
-                      <span class="chapter-tag completed">第8章 • 已完成</span>
-                    </div>
-                    <p class="chapter-text">
-                      量化宽松主要是指中央银行通过购买国债等中长期债券，增加基础货币供给，向市场投入大量流动性资金的货币政策。
-                    </p>
-                    <div class="chapter-actions">
-                      <span class="reading-time">
-                        <el-icon><Clock /></el-icon>
-                        已完成 • 用时12分钟
-                      </span>
-                      <button class="review-btn">复习笔记</button>
-                    </div>
+                <div class="book-progress">
+                  <div class="circular-progress">
+                    <svg width="32" height="32">
+                      <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
+                      <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
+                        stroke-dasharray="87.9" stroke-dashoffset="22.0" transform="rotate(-90 16 16)"></circle>
+                    </svg>
+                    <span class="progress-percent">67%</span>
                   </div>
                 </div>
               </div>
-              
-              <!-- 快速访问 -->
-              <div class="quick-access">
-                <div class="quick-title">快速访问</div>
-                <div class="quick-items">
-                  <div class="quick-item">
-                    <el-icon><Star /></el-icon>
-                    <span>我的收藏</span>
-                  </div>
-                  <div class="quick-item">
-                    <el-icon><Tickets /></el-icon>
-                    <span>学习笔记</span>
-                  </div>
-                  <div class="quick-item">
-                    <el-icon><TrendCharts /></el-icon>
-                    <span>学习统计</span>
-                  </div>
+              <div class="chapter-item">
+                <div class="chapter-header">
+                  <span class="chapter-question">量化宽松是什么？</span>
+                  <span class="chapter-tag">第八章</span>
+                </div>
+                <p class="chapter-content">
+                  量化宽松主要是指中央银行通过购买国债等中长期债券，增加基础货币供给...
+                </p>
+                <div class="chapter-actions">
+                  <button class="chapter-btn">继续阅读</button>
+                  <span class="reading-time">8分钟阅读</span>
                 </div>
               </div>
             </div>
@@ -274,11 +222,30 @@
 </template>
 
 <script>
-import { reactive, ref, onMounted, computed } from 'vue'
+import { reactive, ref, onMounted, onUnmounted, computed } from 'vue'
 
 export default {
   name: 'Dashboard',
   setup() {
+    const leftColumn = ref(null)
+    const rightCard = ref(null)
+
+    const adjustRightHeight = () => {
+      if (leftColumn.value && rightCard.value) {
+        const leftHeight = leftColumn.value.offsetHeight
+        rightCard.value.style.height = `${leftHeight}px`
+      }
+    }
+
+    onMounted(() => {
+      adjustRightHeight()
+      window.addEventListener('resize', adjustRightHeight)
+    })
+
+    onUnmounted(() => {
+      window.removeEventListener('resize', adjustRightHeight)
+    })
+
     const currentPage = ref('dashboard')
     const hitokotoText = ref('每一天都是新的开始')
     
@@ -463,6 +430,8 @@ export default {
     })
 
     return {
+      leftColumn,
+      rightCard,
       currentPage,
       greeting,
       hitokotoText,
@@ -531,7 +500,7 @@ export default {
   transform: translateY(-50%);
   width: 3px;
   height: 20px;
-  background-color: #007AFF;
+  background-color: #A2A2A2;
   border-radius: 2px;
 }
 
@@ -547,7 +516,7 @@ export default {
 /* 主内容区域 */
 .main-content {
   flex: 1;
-  padding: 16px 20px; /* 减少左右内边距 */
+  padding: 20px 16px;
   overflow-y: auto;
   background-color: #1C1C1E;
   border-top-right-radius: 12px;
@@ -605,9 +574,23 @@ export default {
   box-shadow: 0 1px 3px rgba(162, 162, 162, 0.1);
 }
 
-/* 恢复默认状态下的呼吸效果 */
+.hitokoto-author {
+  color: #8E8E93;
+  margin-left: 10px;
+  transition: color 0.3s ease;
+}
+
+.welcome-subtitle:hover .hitokoto-author {
+  color: #A2A2A2;
+}
+
 .hitokoto-content {
   animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.hitokoto-content span {
+  animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation-delay: 0.8s;
 }
 
 @keyframes pulse {
@@ -616,447 +599,419 @@ export default {
   100% { opacity: 0.6; }
 }
 
-/* 内容布局 - 优化间距 */
+/* 内容布局 - 优化间距，调整为2:1比例 */
 .content-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px; /* 减少卡片间距 */
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  max-width: 1000px;
   margin: 0 auto;
   margin-top: 8px;
-  max-width: 100%; /* 移除最大宽度限制 */
 }
 
-/* 卡片基础样式 - 重新设计 */
+/* 卡片样式 - 优化配色和层次 */
 .card {
-  background: linear-gradient(145deg, #2C2C2E 0%, #242426 100%);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(20px);
-  transition: all 0.3s ease;
+  background: linear-gradient(145deg, #2C2C2E 0%, #28282A 100%);
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid rgba(162, 162, 162, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1);
+  width: 100%;
+}
+
+/* 今日计划卡片 - 横向扁平设计 */
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.left-column .today-plan-card {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  position: relative;
 }
 
-.card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+.left-column .today-plan-card .card-header {
+  margin-bottom: 10px;
 }
 
-.card:hover {
-  border-color: rgba(0, 122, 255, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-/* 卡片头部统一样式 */
-.card-header {
+.left-column .today-plan-card .plan-card {
+  padding: 12px;
+  flex: 1;
   display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 正方形卡片行 */
+.square-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.square-card {
+  aspect-ratio: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.square-card-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   justify-content: space-between;
-  align-items: center;
-  padding: 20px 20px 16px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 4px;
 }
 
-.card-title-section {
+.module-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.card-icon {
-  width: 20px;
-  height: 20px;
-  color: #007AFF;
+.module-icon {
+  font-size: 20px;
+  color: #A2A2A2;
+  flex-shrink: 0;
 }
 
-.card-title {
-  font-size: 18px;
+.square-card-title {
+  font-size: 16px;
   font-weight: 600;
   color: #FFFFFF;
   margin: 0;
 }
 
-/* 计划卡片特殊样式 */
-.plan-card-wrapper {
-  background: linear-gradient(145deg, #1E3A8A 0%, #1E40AF 50%, #2563EB 100%);
-}
-
-.plan-card-wrapper .card-title {
-  color: #FFFFFF;
-}
-
-.plan-card-wrapper .card-icon {
-  color: #93C5FD;
-}
-
-.card-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.progress-text {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.progress-ring svg {
-  transform: rotate(-90deg);
-}
-
-.progress-ring circle:last-child {
-  stroke: #93C5FD;
-}
-
-/* 今日计划内容 */
-.plan-content {
-  padding: 20px;
-}
-
-.current-plan {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 16px;
-  backdrop-filter: blur(10px);
-}
-
-.plan-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.plan-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.plan-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.plan-status {
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.plan-status.active {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ADE80;
-}
-
-.plan-day {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* 任务列表 */
-.today-tasks {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.task-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  transition: all 0.2s ease;
-}
-
-.task-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.task-item.completed {
-  opacity: 0.7;
-}
-
-.task-checkbox {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.task-checkbox.checked {
-  background: #4ADE80;
-  border-color: #4ADE80;
-  color: #FFFFFF;
-}
-
-.task-content {
+.module-description {
   flex: 1;
-  min-width: 0;
-}
-
-.task-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  color: #FFFFFF;
-  margin-bottom: 2px;
-}
-
-.task-item.completed .task-title {
-  text-decoration: line-through;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.task-meta {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* 计划操作按钮 */
-.plan-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.action-btn {
-  padding: 10px 16px;
-  border-radius: 8px;
-  border: none;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.action-btn.primary {
-  background: #FFFFFF;
-  color: #1E40AF;
-}
-
-.action-btn.primary:hover {
-  background: #F1F5F9;
-  transform: translateY(-1px);
-}
-
-.action-btn.secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.action-btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* 参考书卡片样式 */
-.reference-card-wrapper {
-  background: linear-gradient(145deg, #2C2C2E 0%, #242426 100%);
-}
-
-.card-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.icon-btn {
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  font-size: 13px;
+  color: #8E8E93;
+  line-height: 1.4;
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: #8E8E93;
 }
 
-.icon-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+.module-action {
+  margin-top: auto;
+}
+
+.module-btn {
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #3A3A3C, #2C2C2E);
   color: #FFFFFF;
+  border: 1px solid rgba(162, 162, 162, 0.2);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
 }
 
-/* 参考书内容 */
-.reference-content {
-  padding: 20px;
+.module-btn:hover {
+  background: linear-gradient(135deg, #4A4A4C, #3A3A3C);
+  border-color: rgba(162, 162, 162, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.reference-book {
-  margin-bottom: 24px;
+.module-btn .el-icon {
+  font-size: 14px;
 }
 
-.book-header {
+/* 模块卡片特殊样式 */
+.refbook-card .module-icon {
+  color: #34C759; /* 绿色 - 代表生成/创造 */
+}
+
+.teacherai-card .module-icon {
+  color: #FF9F0A; /* 橙色 - 代表智能/分析 */
+}
+
+.square-card-data {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 个人参考书卡片 - 竖向瘦长设计 */
+.right-column .card {
+  max-width: 100%;
+  /* 高度通过JS动态设置，与左侧底部对齐 */
+  min-height: 0 !important; /* 取消原720px限制 */
+}
+
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 16px;
 }
 
-.book-info {
-  flex: 1;
-}
-
-.book-title {
-  font-size: 16px;
-  font-weight: 600;
+.card-title {
+  font-size: 20px;
+  font-weight: 700; /* 从 600 增加到 700 */
   color: #FFFFFF;
-  margin: 0 0 8px 0;
+  margin: 0;
 }
 
-.book-meta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.chapter-count, .reading-progress {
-  font-size: 12px;
-  color: #8E8E93;
-}
-
-.difficulty {
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.difficulty.easy {
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ADE80;
-}
-
-.difficulty.medium {
-  background: rgba(251, 191, 36, 0.15);
-  color: #FCD34D;
-}
-
-.book-progress {
+.progress-indicator {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  min-width: 60px;
+}
+
+.progress-text {
+  font-size: 12px;
+  color: #8E8E93;
 }
 
 .progress-bar {
   width: 60px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  height: 3px;
+  background-color: #3A3A3C;
   border-radius: 2px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #007AFF, #5AC8FA);
+  background: linear-gradient(90deg, #A2A2A2, #C0C0C2);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
 
-.progress-percent {
+.books-count {
+  font-size: 12px;
+  color: #8E8E93;
+  background-color: rgba(162, 162, 162, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(162, 162, 162, 0.2);
+}
+
+/* 计划卡片样式 - 改进层次结构 */
+.plan-card {
+  background: linear-gradient(145deg, #2C2C2E 0%, #28282A 100%);
+  border-radius: 10px;
+  padding: 16px 16px 16px 20px; /* 左侧增加4px内边距 */
+  border: 1px solid rgba(162, 162, 162, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.plan-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.plan-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-icon {
+  font-size: 18px;
+  color: #A2A2A2;
+}
+
+.plan-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-name {
+  font-size: 17px; /* 从 16px 增加到 17px */
+  font-weight: 700; /* 从 600 增加到 700 */
+  color: #FFFFFF;
+}
+
+.plan-duration {
   font-size: 11px;
   color: #8E8E93;
 }
 
-/* 章节项目 */
-.chapter-item {
+.plan-status {
   display: flex;
-  gap: 12px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  align-items: center;
+}
+
+.status-badge {
+  font-size: 10px;
+  padding: 3px 8px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.2s ease;
+  font-weight: 500;
 }
 
-.chapter-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(0, 122, 255, 0.3);
+.status-badge.in-progress {
+  background-color: rgba(52, 199, 89, 0.15);
+  color: #34C759;
+  border: 1px solid rgba(52, 199, 89, 0.3);
 }
 
-.chapter-item.current {
-  border-color: rgba(0, 122, 255, 0.5);
-  background: rgba(0, 122, 255, 0.05);
-}
-
-.chapter-marker {
-  width: 4px;
-  height: 20px;
-  background: #8E8E93;
-  border-radius: 2px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.chapter-item.current .chapter-marker {
-  background: #007AFF;
-}
-
-.chapter-item .chapter-marker.completed {
-  background: #4ADE80;
-}
-
-.chapter-content {
-  flex: 1;
-}
-
-.chapter-header {
+.day-section {
+  border-radius: 8px;
+  padding: 12px;
+  background: linear-gradient(145deg, #2A2A2C 0%, #2C2C2E 100%);
+  border: 1px solid rgba(162, 162, 162, 0.08);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
-  gap: 12px;
+  flex-direction: column;
+  height: 100%;
 }
 
-.chapter-question {
-  font-size: 15px;
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.day-header .el-icon {
+  font-size: 14px;
+  color: #A2A2A2;
+}
+
+.day-header span {
+  font-size: 14px;
   font-weight: 600;
   color: #FFFFFF;
   flex: 1;
 }
 
-.chapter-tag {
-  padding: 4px 8px;
+.day-badge {
+  font-size: 10px;
+  padding: 2px 6px;
   border-radius: 6px;
+  background-color: rgba(255, 159, 10, 0.15);
+  color: #FF9F0A;
+  border: 1px solid rgba(255, 159, 10, 0.3);
+}
+
+/* 参考书样式 - 改进布局 */
+.reference-book {
+  margin-bottom: 20px;
+}
+
+.book-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.book-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.book-icon {
+  font-size: 16px;
+  color: #A2A2A2;
+}
+
+.book-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.book-stats {
   font-size: 11px;
+  color: #8E8E93;
+}
+
+.book-progress {
+  display: flex;
+  align-items: center;
+}
+
+.circular-progress {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.progress-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 9px;
+  font-weight: 600;
+  color: #A2A2A2;
+}
+
+.chapter-item {
+  padding: 12px;
+  background: linear-gradient(145deg, #2C2C2E 0%, #28282A 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(162, 162, 162, 0.15);
+}
+
+.chapter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.chapter-question {
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.chapter-tag {
+  background: linear-gradient(135deg, #2C2C2E, #3A3A3C);
+  color: #8E8E93;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(162, 162, 162, 0.15);
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .chapter-tag.current {
-  background: rgba(0, 122, 255, 0.2);
-  color: #5AC8FA;
+  background: linear-gradient(135deg, rgba(52, 199, 89, 0.2), rgba(52, 199, 89, 0.1));
+  color: #34C759;
+  border-color: rgba(52, 199, 89, 0.3);
 }
 
-.chapter-tag.completed {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ADE80;
-}
-
-.chapter-text {
-  font-size: 13px;
+.chapter-content {
+  font-size: 12px;
   color: #E5E5EA;
-  line-height: 1.5;
-  margin: 0 0 12px 0;
+  line-height: 1.4;
+  margin: 0 0 10px 0;
 }
 
 .chapter-actions {
@@ -1065,96 +1020,33 @@ export default {
   align-items: center;
 }
 
+.chapter-btn {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #A2A2A2, #8E8E93);
+  color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.chapter-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(162, 162, 162, 0.3);
+}
+
 .reading-time {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  font-size: 10px;
   color: #8E8E93;
 }
 
-.continue-reading, .review-btn {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.continue-reading {
-  background: #007AFF;
-  color: #FFFFFF;
-}
-
-.continue-reading:hover {
-  background: #0056CC;
-}
-
-.review-btn {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.review-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
 /* 分割线 */
-.book-divider {
+.divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  margin: 20px 0;
-}
-
-/* 快速访问 */
-.quick-access {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.quick-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #FFFFFF;
-  margin-bottom: 12px;
-}
-
-.quick-items {
-  display: flex;
-  gap: 8px;
-}
-
-.quick-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.quick-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-1px);
-}
-
-.quick-item .el-icon {
-  font-size: 18px;
-  color: #007AFF;
-}
-
-.quick-item span {
-  font-size: 11px;
-  color: #E5E5EA;
-  text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(162, 162, 162, 0.15), transparent);
+  margin: 16px 0;
 }
 
 /* 一言分类菜单样式 */
@@ -1227,7 +1119,7 @@ export default {
 }
 
 .hitokoto-menu-item-active {
-  color: #007AFF;
+  color: #A2A2A2;
   font-weight: 500;
 }
 
@@ -1235,7 +1127,6 @@ export default {
   margin-right: 12px;
 }
 
-/* 现代开关样式 */
 .hitokoto-switch {
   position: relative;
   width: 28px;
@@ -1247,7 +1138,7 @@ export default {
 }
 
 .hitokoto-menu-item-active .hitokoto-switch {
-  background-color: rgba(0, 122, 255, 0.7);
+  background-color: rgba(162, 162, 162, 0.7);
 }
 
 .hitokoto-switch-slider {
@@ -1266,21 +1157,128 @@ export default {
   transform: translateX(12px);
 }
 
+/* 追加简化后所需样式 */
+.plan-header-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(162, 162, 162, 0.06);
+}
+
+.plan-header-inline .plan-icon {
+  font-size: 16px;
+  color: #A2A2A2;
+  flex-shrink: 0;
+}
+
+.plan-header-inline .plan-name {
+  font-size: 17px; /* 从 16px 增加到 17px */
+  font-weight: 700; /* 从 600 增加到 700 */
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.plan-header-inline .plan-duration {
+  font-size: 11px;
+  color: #8E8E93;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.plan-header-inline .status-badge {
+  flex-shrink: 0;
+}
+
+/* 正文内容区域 */
+.plan-content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 30px; /* 新增：内容区域右移 */
+}
+
+.day-title-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  margin-left: -30px; /* 抵消父容器的右移，使标题与左边缘对齐 */
+}
+
+.day-icon {
+  font-size: 20px; /* 从 14px 增加到 15px */
+  color: #A2A2A2;
+  flex-shrink: 0;
+}
+
+.day-title {
+  font-size: 16px; /* 从 15px 增加到 16px */
+  font-weight: 700; /* 从 600 增加到 700 */
+  color: #FFFFFF;
+}
+
+.task-line {
+  font-size: 14px; /* 从 13px 增加到 14px */
+  font-weight: 700; /* 新增：增加字重 */
+  color: #E5E5EA;
+  line-height: 1.5; /* 从 1.4 增加到 1.5 */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px; /* 新增：增加行间距 */
+}
+
+.task-line .el-icon {
+  font-size: 14px;
+  color: #A2A2A2;
+  flex-shrink: 0;
+}
+
+.task-line .task-text {
+  flex: 1;
+}
+
+.task-line .task-time {
+  font-size: 11px;
+  color: #8E8E93;
+  flex-shrink: 0;
+}
+
 /* 响应式设计 */
 @media (max-width: 1024px) {
   .content-layout {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 2fr 1fr;
     gap: 12px;
+    max-width: 900px;
+  }
+  
+  .left-column .card,
+  .right-column .card {
+    max-width: 100%;
+  }
+
+  .right-column .card {
+    min-height: 630px;
   }
 }
 
 @media (max-width: 768px) {
   .content-layout {
     grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+  
+  .left-column .card,
+  .right-column .card {
+    max-width: 100%;
+    min-height: auto;
+    max-height: none;
   }
   
   .main-content {
-    padding: 16px;
+    padding: 14px;
   }
 }
 </style> 

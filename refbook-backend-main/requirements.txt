@@ -1,0 +1,4 @@
+django
+openai-agents
+django-cors-headers
+gunicorn
