@@ -1,18 +1,42 @@
 <template>
   <div class="refbook">
+    <!-- 窗口控制组件 -->
+    <WindowControls />
+    
     <!-- 左侧导航栏 -->
     <aside class="sidebar">
-      <div class="sidebar-icon" :class="{ active: currentPage === 'dashboard' }" @click="$router.push('/')">
-        <el-icon><DataLine /></el-icon>
+      <!-- 上部区域：头像和导航按钮 -->
+      <div class="sidebar-top">
+        <!-- 用户头像 -->
+        <div class="user-avatar">
+          <div class="avatar-circle">
+            <el-icon><User /></el-icon>
+          </div>
+        </div>
+        
+        <!-- 主要导航按钮 -->
+        <div class="nav-buttons-main">
+          <div class="sidebar-icon" :class="{ active: currentPage === 'dashboard' }" @click="$router.push('/')">
+            <el-icon><DataLine /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'refbook' }">
+            <el-icon><Document /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'bookshelf' }" @click="$router.push('/bookshelf')">
+            <el-icon><CollectionTag /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'teacherai' }" @click="$router.push('/teacherai')">
+            <el-icon><Edit /></el-icon>
+          </div>
+        </div>
       </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'refbook' }">
-        <el-icon><Document /></el-icon>
-      </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'teacherai' }" @click="$router.push('/teacherai')">
-        <el-icon><Edit /></el-icon>
-      </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'profile' }" @click="$router.push('/profile')">
-        <el-icon><User /></el-icon>
+      
+      
+      <!-- 底部用户资料按钮 -->
+      <div class="nav-buttons-bottom">
+        <div class="sidebar-icon" :class="{ active: currentPage === 'profile' }" @click="$router.push('/profile')">
+          <el-icon><Setting /></el-icon>
+        </div>
       </div>
     </aside>
 
@@ -117,9 +141,13 @@
 
 <script>
 import { ref, reactive, onMounted, nextTick } from 'vue'
+import WindowControls from '../components/WindowControls.vue'
 
 export default {
   name: 'Refbook',
+  components: {
+    WindowControls
+  },
   setup() {
     const currentPage = ref('refbook')
     const userInput = ref('')
@@ -225,11 +253,19 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 0;
-  gap: 16px;
+  justify-content: space-between;
+  padding: 20px 0;
   border-right: 1px solid #3A3A3C;
   border-top-left-radius: 12px;
   border-bottom-left-radius: 12px;
+}
+
+/* 侧边栏上部区域 */
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
 }
 
 .sidebar-icon {
@@ -272,6 +308,59 @@ export default {
 .sidebar-icon.active .el-icon {
   color: #FFFFFF;
 }
+
+/* 用户头像样式 */
+.user-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2C2C2E 0%, #3A3A3C 100%);
+  border: 2px solid rgba(162, 162, 162, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.avatar-circle:hover {
+  border-color: rgba(162, 162, 162, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-circle .el-icon {
+  font-size: 22px;
+  color: #A2A2A2;
+}
+
+/* 导航按钮组样式 */
+.nav-buttons-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-buttons-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.nav-buttons-bottom .sidebar-icon {
+  transform: translateY(-4px);
+}
+
+/* 移除进度条样式，保持与仪表盘一致 */
 
 /* 主内容区域 */
 .main-content {

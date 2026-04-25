@@ -1,20 +1,26 @@
-const { app, BrowserWindow, Menu } = require('electron')
+const { app, BrowserWindow, Menu, ipcMain } = require('electron')
 const path = require('path')
+const { spawn } = require('child_process')
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
 
 // 保持对窗口对象的全局引用，如果不这样做，窗口将自动关闭
 let mainWindow
+let workflowProc = null
 
 function createWindow() {
-  // 创建浏览器窗口
+  // 全局缩放比例（例如1.15=放大15%，可按需调节）
+  const UI_SCALE_FACTOR = 1.2
+
+  // 创建浏览器窗口（按比例放大）
   mainWindow = new BrowserWindow({
-    width: 950,
-    height: 600,
-    minWidth: 800,
-    minHeight: 500,
+    width: Math.round(950 * UI_SCALE_FACTOR),
+    height: Math.round(600 * UI_SCALE_FACTOR),
+    minWidth: Math.round(800 * UI_SCALE_FACTOR),
+    minHeight: Math.round(500 * UI_SCALE_FACTOR),
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js')
     },
     show: false,
     frame: false,
@@ -22,6 +28,15 @@ function createWindow() {
     backgroundColor: '#1C1C1E',
     center: true,
     resizable: true
+  })
+
+  // 等比例放大渲染内容（内部所有元素比例增大）
+  mainWindow.webContents.on('did-finish-load', () => {
+    try {
+      mainWindow.webContents.setZoomFactor(UI_SCALE_FACTOR)
+    } catch (e) {
+      console.error('设置页面缩放失败:', e)
+    }
   })
 
   // 加载应用
@@ -49,6 +64,9 @@ function createWindow() {
   mainWindow.on('closed', () => {
     mainWindow = null
   })
+  
+  // 设置窗口状态监听
+  setupWindowListeners(mainWindow)
 }
 
 // Electron 会在初始化后并准备创建浏览器窗口时，调用这个函数
@@ -141,7 +159,149 @@ function setApplicationMenu() {
   Menu.setApplicationMenu(menu)
 }
 
+// IPC handlers for window controls - 注册在app ready之前
+ipcMain.handle('window-minimize', () => {
+  console.log('IPC: 收到最小化请求')
+  const window = BrowserWindow.getFocusedWindow() || mainWindow
+  if (window) {
+    window.minimize()
+    console.log('IPC: 窗口已最小化')
+  } else {
+    console.error('IPC: 未找到可操作的窗口')
+  }
+})
+
+ipcMain.handle('window-maximize', () => {
+  console.log('IPC: 收到最大化请求')
+  const window = BrowserWindow.getFocusedWindow() || mainWindow
+  if (window) {
+    window.maximize()
+    console.log('IPC: 窗口已最大化')
+  } else {
+    console.error('IPC: 未找到可操作的窗口')
+  }
+})
+
+ipcMain.handle('window-restore', () => {
+  console.log('IPC: 收到还原请求')
+  const window = BrowserWindow.getFocusedWindow() || mainWindow
+  if (window) {
+    window.restore()
+    console.log('IPC: 窗口已还原')
+  } else {
+    console.error('IPC: 未找到可操作的窗口')
+  }
+})
+
+ipcMain.handle('window-close', () => {
+  console.log('IPC: 收到关闭请求')
+  const window = BrowserWindow.getFocusedWindow() || mainWindow
+  if (window) {
+    window.close()
+    console.log('IPC: 窗口已关闭')
+  } else {
+    console.error('IPC: 未找到可操作的窗口')
+  }
+})
+
+ipcMain.handle('window-is-maximized', () => {
+  const window = BrowserWindow.getFocusedWindow() || mainWindow
+  const isMaximized = window ? window.isMaximized() : false
+  console.log('IPC: 查询窗口最大化状态:', isMaximized)
+  return isMaximized
+})
+
 // 应用准备就绪时设置菜单
 app.whenReady().then(() => {
   setApplicationMenu()
-}) 
+  console.log('应用已就绪，IPC handlers已注册')
+})
+
+// 监听窗口状态变化
+function setupWindowListeners(window) {
+  console.log('设置窗口状态监听器')
+  
+  window.on('maximize', () => {
+    console.log('窗口已最大化，发送状态变化事件')
+    window.webContents.send('window-state-changed', true)
+  })
+  
+  window.on('unmaximize', () => {
+    console.log('窗口已取消最大化，发送状态变化事件')
+    window.webContents.send('window-state-changed', false)
+  })
+  
+  window.on('restore', () => {
+    console.log('窗口已还原，发送状态变化事件')
+    window.webContents.send('window-state-changed', false)
+  })
+} 
+
+// ============ 工作流对接（JSON 行流式桥接） ============
+function ensureKillWorkflow() {
+  if (workflowProc) {
+    try {
+      workflowProc.kill('SIGTERM')
+    } catch (e) {}
+    workflowProc = null
+  }
+}
+
+ipcMain.handle('workflow-start', async (_e, { problem }) => {
+  try {
+    ensureKillWorkflow()
+
+    // 解析 Python 可执行与 bridge 脚本路径
+    const root = path.resolve(__dirname, '../../')
+    const bridgePath = path.join(root, 'openai-agents-python-main 2', 'workflows', 'pipeline', 'bridge_json.py')
+
+    // 选择 python 可执行（优先使用系统 python）
+    const pythonCmd = process.env.PYTHON || 'python'
+
+    workflowProc = spawn(pythonCmd, [bridgePath, problem], {
+      cwd: path.join(root, 'openai-agents-python-main 2'),
+      env: { ...process.env },
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
+
+    workflowProc.stdout.setEncoding('utf-8')
+    workflowProc.stdout.on('data', (chunk) => {
+      const lines = chunk.toString().split(/\r?\n/).filter(Boolean)
+      for (const line of lines) {
+        try {
+          const payload = JSON.parse(line)
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('workflow-event', payload)
+          }
+        } catch (_) {
+          // 非 JSON 行，忽略
+        }
+      }
+    })
+
+    workflowProc.stderr.setEncoding('utf-8')
+    workflowProc.stderr.on('data', (chunk) => {
+      const msg = chunk.toString()
+      // 过滤无关紧要的提示
+      if (/OPENAI_API_KEY is not set,\s*skipping trace export/i.test(msg)) {
+        return
+      }
+      console.error('[workflow:stderr]', msg)
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('workflow-event', { type: 'error', message: msg })
+      }
+    })
+
+    workflowProc.on('close', (code) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('workflow-event', { type: 'done', code })
+      }
+      workflowProc = null
+    })
+
+    return { ok: true }
+  } catch (e) {
+    console.error('启动工作流失败:', e)
+    return { ok: false, message: String(e) }
+  }
+})

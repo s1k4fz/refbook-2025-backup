@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 // 页面组件懒加载
 const Dashboard = () => import('../views/Dashboard.vue')
 const Refbook = () => import('../views/Refbook.vue')
+const Bookshelf = () => import('../views/Bookshelf.vue')
 const TeacherAI = () => import('../views/TeacherAI.vue')
 const Profile = () => import('../views/Profile.vue')
 
@@ -21,6 +22,14 @@ const routes = [
     component: Refbook,
     meta: {
       title: '个性化参考书'
+    }
+  },
+  {
+    path: '/bookshelf',
+    name: 'Bookshelf',
+    component: Bookshelf,
+    meta: {
+      title: '我的书架'
     }
   },
   {

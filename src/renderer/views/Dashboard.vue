@@ -1,18 +1,41 @@
 <template>
   <div class="dashboard">
+    <!-- 窗口控制组件 -->
+    <WindowControls />
+    
     <!-- 左侧导航栏 -->
     <aside class="sidebar">
-      <div class="sidebar-icon" :class="{ active: currentPage === 'dashboard' }">
-        <el-icon><DataLine /></el-icon>
+      <!-- 上部区域：头像和导航按钮 -->
+      <div class="sidebar-top">
+        <!-- 用户头像 -->
+        <div class="user-avatar">
+          <div class="avatar-circle">
+            <el-icon><User /></el-icon>
+          </div>
+        </div>
+        
+        <!-- 主要导航按钮 -->
+        <div class="nav-buttons-main">
+          <div class="sidebar-icon" :class="{ active: currentPage === 'dashboard' }">
+            <el-icon><DataLine /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'refbook' }" @click="$router.push('/refbook')">
+            <el-icon><Document /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'bookshelf' }" @click="$router.push('/bookshelf')">
+            <el-icon><CollectionTag /></el-icon>
+          </div>
+          <div class="sidebar-icon" :class="{ active: currentPage === 'teacherai' }" @click="$router.push('/teacherai')">
+            <el-icon><Edit /></el-icon>
+          </div>
+        </div>
       </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'refbook' }" @click="$router.push('/refbook')">
-        <el-icon><Document /></el-icon>
-      </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'teacherai' }" @click="$router.push('/teacherai')">
-        <el-icon><Edit /></el-icon>
-      </div>
-      <div class="sidebar-icon" :class="{ active: currentPage === 'profile' }" @click="$router.push('/profile')">
-        <el-icon><User /></el-icon>
+      
+      <!-- 底部用户资料按钮 -->
+      <div class="nav-buttons-bottom">
+        <div class="sidebar-icon" :class="{ active: currentPage === 'profile' }" @click="$router.push('/profile')">
+          <el-icon><Setting /></el-icon>
+        </div>
       </div>
     </aside>
 
@@ -27,7 +50,7 @@
       <div class="welcome-section">
         <h2 class="welcome-title" id="greetingText">{{ greeting }}</h2>
         <!-- 右键可打开分类菜单 -->
-        <div class="welcome-subtitle" id="hitokoto" @click="fetchHitokoto" @contextmenu.prevent="openHitokotoMenu($event)" style="opacity: 1;">
+        <div class="welcome-subtitle" id="hitokoto" @click="fetchHitokoto" @contextmenu.prevent="openHitokotoMenu" style="opacity: 1;">
           <div class="hitokoto-content">
             {{ hitokotoText }}
           </div>
@@ -122,76 +145,85 @@
               <div class="books-count">2本在读</div>
             </div>
             
-            <!-- Web3快捷入门 -->
-            <div class="reference-book">
-              <div class="book-header">
-                <div class="book-meta">
-                  <el-icon class="book-icon"><Document /></el-icon>
-                  <div class="book-info">
-                    <h3 class="book-title">Web3快捷入门</h3>
-                    <span class="book-stats">8章节 · 已读 1/8</span>
+            <!-- 可滚动内容区域 -->
+            <div class="card-content">
+              <!-- Web3快捷入门 -->
+              <div class="reference-book">
+                <div class="book-header">
+                  <div class="book-meta">
+                    <el-icon class="book-icon"><Document /></el-icon>
+                    <div class="book-info">
+                      <h3 class="book-title">Web3快捷入门</h3>
+                      <span class="book-stats">8章节 · 已读 1/8</span>
+                    </div>
+                  </div>
+                  <div class="book-progress">
+                    <div class="circular-progress">
+                      <svg width="32" height="32">
+                        <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
+                        <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
+                          stroke-dasharray="87.9" stroke-dashoffset="75.2" transform="rotate(-90 16 16)"></circle>
+                      </svg>
+                      <span class="progress-percent">12%</span>
+                    </div>
                   </div>
                 </div>
-                <div class="book-progress">
-                  <div class="circular-progress">
-                    <svg width="32" height="32">
-                      <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
-                      <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
-                        stroke-dasharray="87.9" stroke-dashoffset="75.2" transform="rotate(-90 16 16)"></circle>
-                    </svg>
-                    <span class="progress-percent">12%</span>
+                <div class="chapter-item">
+                  <div class="chapter-header">
+                    <span class="chapter-question">什么是区块链？</span>
+                    <span class="chapter-tag current">第一章</span>
+                  </div>
+                  <p class="chapter-content">
+                    区块链是一种去中心化的账本技术，通过链式结构记录数据，确保信息公开透明、不可篡改。每个区块包含交易数据、时间戳和前一个区块的哈希值，形成不可逆的链式结构。这种技术广泛应用于加密货币、智能合约和数字身份验证等领域。
+                  </p>
+                  <div class="chapter-actions">
+                    <span class="reading-time">
+                      <el-icon><Clock /></el-icon>
+                      5分钟阅读
+                    </span>
+                    <button class="chapter-btn">继续阅读</button>
                   </div>
                 </div>
               </div>
-              <div class="chapter-item">
-                <div class="chapter-header">
-                  <span class="chapter-question">什么是区块链？</span>
-                  <span class="chapter-tag current">第一章</span>
-                </div>
-                <p class="chapter-content">
-                  区块链是一种去中心化的账本技术，通过链式结构记录数据，确保信息公开透明、不可篡改...
-                </p>
-                <div class="chapter-actions">
-                  <button class="chapter-btn">继续阅读</button>
-                  <span class="reading-time">5分钟阅读</span>
-                </div>
-              </div>
-            </div>
 
-            <div class="divider"></div>
+              <div class="divider"></div>
 
-            <!-- 金融学快速入门 -->
-            <div class="reference-book">
-              <div class="book-header">
-                <div class="book-meta">
-                  <el-icon class="book-icon"><Document /></el-icon>
-                  <div class="book-info">
-                    <h3 class="book-title">金融学快速入门</h3>
-                    <span class="book-stats">12章节 · 已读 8/12</span>
+              <!-- 金融学快速入门 -->
+              <div class="reference-book">
+                <div class="book-header">
+                  <div class="book-meta">
+                    <el-icon class="book-icon"><Document /></el-icon>
+                    <div class="book-info">
+                      <h3 class="book-title">金融学快速入门</h3>
+                      <span class="book-stats">12章节 · 已读 8/12</span>
+                    </div>
+                  </div>
+                  <div class="book-progress">
+                    <div class="circular-progress">
+                      <svg width="32" height="32">
+                        <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
+                        <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
+                          stroke-dasharray="87.9" stroke-dashoffset="22.0" transform="rotate(-90 16 16)"></circle>
+                      </svg>
+                      <span class="progress-percent">67%</span>
+                    </div>
                   </div>
                 </div>
-                <div class="book-progress">
-                  <div class="circular-progress">
-                    <svg width="32" height="32">
-                      <circle cx="16" cy="16" r="14" stroke="#3A3A3C" stroke-width="2" fill="none"></circle>
-                      <circle cx="16" cy="16" r="14" stroke="#A2A2A2" stroke-width="2" fill="none" 
-                        stroke-dasharray="87.9" stroke-dashoffset="22.0" transform="rotate(-90 16 16)"></circle>
-                    </svg>
-                    <span class="progress-percent">67%</span>
+                <div class="chapter-item">
+                  <div class="chapter-header">
+                    <span class="chapter-question">量化宽松是什么？</span>
+                    <span class="chapter-tag">第八章</span>
                   </div>
-                </div>
-              </div>
-              <div class="chapter-item">
-                <div class="chapter-header">
-                  <span class="chapter-question">量化宽松是什么？</span>
-                  <span class="chapter-tag">第八章</span>
-                </div>
-                <p class="chapter-content">
-                  量化宽松主要是指中央银行通过购买国债等中长期债券，增加基础货币供给...
-                </p>
-                <div class="chapter-actions">
-                  <button class="chapter-btn">继续阅读</button>
-                  <span class="reading-time">8分钟阅读</span>
+                  <p class="chapter-content">
+                    量化宽松主要是指中央银行通过购买国债等中长期债券，增加基础货币供给，降低长期利率，刺激经济增长。这种非常规货币政策通常在传统利率政策效果有限时使用，目的是向市场注入流动性，促进银行放贷和投资活动。
+                  </p>
+                  <div class="chapter-actions">
+                    <span class="reading-time">
+                      <el-icon><Clock /></el-icon>
+                      8分钟阅读
+                    </span>
+                    <button class="chapter-btn">继续阅读</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -222,28 +254,144 @@
 </template>
 
 <script>
-import { reactive, ref, onMounted, onUnmounted, computed } from 'vue'
+import { reactive, ref, onMounted, onUnmounted, computed, watch, nextTick, onActivated } from 'vue'
+import { useRouter } from 'vue-router'
+import WindowControls from '../components/WindowControls.vue'
 
 export default {
   name: 'Dashboard',
+  components: {
+    WindowControls
+  },
   setup() {
     const leftColumn = ref(null)
     const rightCard = ref(null)
+    const router = useRouter()
 
-    const adjustRightHeight = () => {
-      if (leftColumn.value && rightCard.value) {
-        const leftHeight = leftColumn.value.offsetHeight
-        rightCard.value.style.height = `${leftHeight}px`
+    const applyRightCardLayout = () => {
+      if (!leftColumn.value || !rightCard.value) return
+      // 计算左列自然高度
+      const leftRect = leftColumn.value.getBoundingClientRect()
+      const children = leftColumn.value.children || []
+      let naturalLeftHeight = leftColumn.value.scrollHeight
+      if (children.length > 0) {
+        const lastChild = children[children.length - 1]
+        const lastRect = lastChild.getBoundingClientRect()
+        naturalLeftHeight = Math.round(lastRect.bottom - leftRect.top)
+      }
+      const leftHeight = naturalLeftHeight
+
+      // 锁定右卡片外层高度与容器布局
+      const existingStyles = getComputedStyle(rightCard.value)
+      const bgImage = existingStyles.backgroundImage || 'linear-gradient(145deg, #2C2C2E 0%, #28282A 100%)'
+      const borderRadius = existingStyles.borderRadius || '12px'
+      const border = existingStyles.border || '1px solid rgba(162, 162, 162, 0.08)'
+      const boxShadow = existingStyles.boxShadow || '0 2px 8px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1)'
+
+      rightCard.value.style.cssText = `
+        height: ${leftHeight}px !important;
+        min-height: ${leftHeight}px !important;
+        max-height: ${leftHeight}px !important;
+        overflow: hidden !important;
+        flex: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        box-sizing: border-box !important;
+        padding: 18px !important;
+        background: ${bgImage} !important;
+        border-radius: ${borderRadius} !important;
+        border: ${border} !important;
+        box-shadow: ${boxShadow} !important;
+      `
+
+      // 内容区域高度与滚动
+      const cardHeader = rightCard.value.querySelector('.card-header')
+      const cardContent = rightCard.value.querySelector('.card-content')
+      if (cardContent && cardHeader) {
+        const headerStyles = getComputedStyle(cardHeader)
+        const headerHeight = cardHeader.offsetHeight
+        const headerMarginTop = parseFloat(headerStyles.marginTop) || 0
+        const headerMarginBottom = parseFloat(headerStyles.marginBottom) || 16
+        const paddingTop = 18
+        const paddingBottom = 18
+        const availableHeight = leftHeight - (headerHeight + headerMarginTop + headerMarginBottom) - paddingTop - paddingBottom
+
+        cardContent.style.cssText = `
+          height: ${availableHeight}px !important;
+          max-height: ${availableHeight}px !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          box-sizing: border-box !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        `
       }
     }
 
+    const adjustRightHeight = () => {
+      if (window.innerWidth <= 768) {
+        if (rightCard.value) {
+          rightCard.value.style.removeProperty('height')
+          rightCard.value.style.removeProperty('min-height')
+          rightCard.value.style.removeProperty('max-height')
+          rightCard.value.style.removeProperty('flex')
+        }
+        return
+      }
+      applyRightCardLayout()
+    }
+
+    let resizeObserver = null
+    let mutationObserver = null
+
     onMounted(() => {
       adjustRightHeight()
+
+      if (leftColumn.value) {
+        resizeObserver = new ResizeObserver(() => adjustRightHeight())
+        resizeObserver.observe(leftColumn.value)
+      }
+
       window.addEventListener('resize', adjustRightHeight)
+
+      // 反回退：监听右卡片样式被外部改动，立即纠正
+      if (rightCard.value) {
+        mutationObserver = new MutationObserver(() => {
+          // 若发现被改回了auto/none等，立即重新应用
+          const s = rightCard.value.style
+          const needsFix = !s.height || s.height === 'auto' || s.overflow !== 'hidden'
+          if (needsFix) applyRightCardLayout()
+        })
+        mutationObserver.observe(rightCard.value, { attributes: true, attributeFilter: ['style', 'class'] })
+      }
+
+      setTimeout(adjustRightHeight, 50)
+      setTimeout(adjustRightHeight, 100)
+      setTimeout(adjustRightHeight, 200)
+      setTimeout(adjustRightHeight, 500)
+      setTimeout(adjustRightHeight, 1000)
+
+      router.afterEach((to) => {
+        if (to.name === 'Dashboard') {
+          nextTick(() => {
+            setTimeout(adjustRightHeight, 50)
+            setTimeout(adjustRightHeight, 150)
+            setTimeout(adjustRightHeight, 300)
+          })
+        }
+      })
     })
 
     onUnmounted(() => {
       window.removeEventListener('resize', adjustRightHeight)
+      if (resizeObserver) resizeObserver.disconnect()
+      if (mutationObserver) mutationObserver.disconnect()
+    })
+    
+    // 当组件被激活时（如果使用了keep-alive）
+    onActivated(() => {
+      setTimeout(adjustRightHeight, 50)
+      setTimeout(adjustRightHeight, 150)
     })
 
     const currentPage = ref('dashboard')
@@ -465,11 +613,19 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 0;
-  gap: 16px;
+  justify-content: space-between;
+  padding: 20px 0;
   border-right: 1px solid #3A3A3C;
   border-top-left-radius: 12px;
   border-bottom-left-radius: 12px;
+}
+
+/* 侧边栏上部区域 */
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
 }
 
 .sidebar-icon {
@@ -511,6 +667,57 @@ export default {
 
 .sidebar-icon.active .el-icon {
   color: #FFFFFF;
+}
+
+/* 用户头像样式 */
+.user-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2C2C2E 0%, #3A3A3C 100%);
+  border: 2px solid rgba(162, 162, 162, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.avatar-circle:hover {
+  border-color: rgba(162, 162, 162, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-circle .el-icon {
+  font-size: 22px;
+  color: #A2A2A2;
+}
+
+/* 导航按钮组样式 */
+.nav-buttons-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-buttons-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 6px; /* 略微上移设置图标整体位置 */
+}
+
+.nav-buttons-bottom .sidebar-icon {
+  transform: translateY(-4px);
 }
 
 /* 主内容区域 */
@@ -746,11 +953,63 @@ export default {
   justify-content: center;
 }
 
-/* 个人参考书卡片 - 竖向瘦长设计 */
+/* 个人参考书卡片 - 强制高度对齐设计 */
+.right-column {
+  display: flex;
+  flex-direction: column;
+}
+
 .right-column .card {
   max-width: 100%;
-  /* 高度通过JS动态设置，与左侧底部对齐 */
-  min-height: 0 !important; /* 取消原720px限制 */
+  /* 移除所有可能影响高度的CSS属性，完全交给JS控制 */
+  /* 不设置任何height、min-height、max-height */
+  /* 不设置flex相关属性 */
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* 可滚动内容区域样式 - 简化到最基本 */
+.right-column .card-content {
+  /* 不设置任何高度相关属性，由JS完全控制 */
+  /* 滚动条样式 - 默认隐藏，悬停显示 */
+  scrollbar-width: none; /* Firefox 默认隐藏 */
+}
+
+/* WebKit 默认隐藏 */
+.right-column .card-content::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+.right-column .card-content::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* 悬停时显示滚动条 */
+.right-column .card:hover .card-content { 
+  scrollbar-width: thin; 
+  scrollbar-color: #3A3A3C #2C2C2E;
+}
+.right-column .card:hover .card-content::-webkit-scrollbar {
+  background: transparent;
+}
+.right-column .card:hover .card-content::-webkit-scrollbar-thumb {
+  background: #3A3A3C;
+  border-radius: 3px;
+}
+.right-column .card:hover .card-content::-webkit-scrollbar-thumb:hover {
+  background: #4A4A4C;
+}
+
+/* 确保内容不会超出容器 */
+.right-column .card-content .reference-book {
+  /* 保持原有的margin-bottom */
+  margin-bottom: 20px;
+}
+
+.right-column .card-content .reference-book:last-child {
+  /* 最后一个元素移除下边距 */
+  margin-bottom: 0;
 }
 
 .card-header {
@@ -1012,6 +1271,9 @@ export default {
   color: #E5E5EA;
   line-height: 1.4;
   margin: 0 0 10px 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: initial;
 }
 
 .chapter-actions {
@@ -1021,24 +1283,38 @@ export default {
 }
 
 .chapter-btn {
-  font-size: 11px;
+  font-size: 10px;
   padding: 4px 10px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #A2A2A2, #8E8E93);
-  color: #FFFFFF;
-  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #E5E5EA;
+  border: 1px solid rgba(162, 162, 162, 0.15);
   cursor: pointer;
   font-weight: 500;
   transition: all 0.2s ease;
 }
 
 .chapter-btn:hover {
+  border-color: rgba(162, 162, 162, 0.25);
+  background: rgba(162, 162, 162, 0.05);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(162, 162, 162, 0.3);
 }
 
 .reading-time {
   font-size: 10px;
+  color: #8E8E93;
+  background: rgba(142, 142, 147, 0.1);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(142, 142, 147, 0.15);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reading-time .el-icon {
+  font-size: 11px;
   color: #8E8E93;
 }
 
@@ -1259,9 +1535,7 @@ export default {
     max-width: 100%;
   }
 
-  .right-column .card {
-    min-height: 630px;
-  }
+  /* 保持JavaScript动态高度控制 */
 }
 
 @media (max-width: 768px) {
@@ -1273,8 +1547,21 @@ export default {
   .left-column .card,
   .right-column .card {
     max-width: 100%;
-    min-height: auto;
-    max-height: none;
+  }
+  
+  /* 移动端特殊处理：恢复自然高度 */
+  .right-column .card {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    flex: auto !important;
+  }
+  
+  /* 移动端卡片内容不限制高度 */
+  .card-content {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
   
   .main-content {

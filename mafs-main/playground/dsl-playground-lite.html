@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mafs DSL Playground (Lite)</title>
+    <link rel="stylesheet" href="../core.css" />
+    <!-- 移除字体样式以避免本地 404：computer-modern/cmu-serif.css 未提供 -->
+    <style>
+      html, body { height: 100%; margin: 0; background: #111; color: #eee; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+      .layout { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+      .left { padding: 12px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #333; }
+      .right { display: grid; grid-template-rows: 1fr 1fr; gap: 0; }
+      .pane { padding: 12px; overflow: auto; }
+      .pane h3 { margin: 0 0 8px 0; font-size: 14px; color: #bbb; }
+      textarea { width: 100%; flex: 1; resize: none; background: #0b0b0b; color: #ddd; border: 1px solid #333; border-radius: 6px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 13px; line-height: 1.45; }
+      pre { white-space: pre-wrap; word-break: break-word; background: #0b0b0b; color: #ddd; border: 1px solid #333; border-radius: 6px; padding: 10px; height: calc(100% - 48px); overflow: auto; }
+      .preview { border-top: 1px solid #333; }
+      .toolbar { display: flex; gap: 8px; align-items: center; }
+      .toolbar button { background: #1f6feb; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+      .toolbar .status { font-size: 12px; color: #9aa; }
+      .row { display: flex; align-items: center; gap: 8px; }
+      .row label { font-size: 12px; color: #bbb; }
+      a { color: #58a6ff; text-decoration: none; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.2.0?dev",
+          "react-dom": "https://esm.sh/react-dom@18.2.0?dev",
+          "react-dom/client": "https://esm.sh/react-dom@18.2.0/client?dev",
+      
+          "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime?dev",
+          "react/jsx-dev-runtime": "https://esm.sh/react@18.2.0/jsx-dev-runtime?dev",
+      
+          "@use-gesture/react": "https://esm.sh/@use-gesture/react@10.2.27?external=react,react-dom",
+          "@use-gesture/core": "https://esm.sh/@use-gesture/core@10.2.27?external=react,react-dom",
+          "use-resize-observer": "https://esm.sh/use-resize-observer@9.1.0?external=react,react-dom",
+          "tiny-invariant": "https://esm.sh/tiny-invariant@1.3.1",
+          "katex": "https://esm.sh/katex@0.16.11",
+          "mathjs": "https://esm.sh/mathjs@13"
+        }
+      }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div class="layout">
+      <div class="left">
+        <div class="toolbar">
+          <button id="btn-compile">编译并渲染</button>
+          <span class="status" id="status"></span>
+        </div>
+        <div class="row">
+          <label>
+            组件名：
+            <input id="componentName" value="Example" style="background:#0b0b0b;color:#ddd;border:1px solid #333;border-radius:4px;padding:4px 6px;" />
+          </label>
+          <a href="https://mafs.dev/guides/display/mafs" target="_blank" rel="noreferrer">文档</a>
+        </div>
+        <textarea id="dsl" spellcheck="false"></textarea>
+      </div>
+      <div class="right">
+        <div class="pane">
+          <h3>编译后的代码（TSX）</h3>
+          <pre id="compiled"></pre>
+        </div>
+        <div class="pane preview">
+          <h3>渲染输出</h3>
+          <div id="mount"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import React from "react";
+      import * as ReactDOMClient from "react-dom/client";
+      import { derivative } from "mathjs";
+
+      // 仅使用构建产物（不再依赖 mafs.browser.js）
+      const mafs = await import("../build/index.js");
+
+      const Babel = window.Babel;
+
+      const dslEl = document.getElementById("dsl");
+      const compiledEl = document.getElementById("compiled");
+      const mountEl = document.getElementById("mount");
+      const statusEl = document.getElementById("status");
+      const btn = document.getElementById("btn-compile");
+      const componentNameEl = document.getElementById("componentName");
+
+      async function loadCompiler() {
+        // 直接从源码加载 TypeScript 编译器，并在浏览器用 Babel 转为 JS 后获得 compileAiFragment
+        const res = await fetch("../src/dsl/compiler.ts");
+        if (!res.ok) throw new Error("无法加载 compiler.ts: " + res.status);
+        const tsSource = await res.text();
+        // 移除导出标记，便于在 IIFE 中求值并返回函数标识
+        const tsPatched = tsSource.replace(/^export\s+/gm, "");
+        const transpiled = Babel.transform(tsPatched, {
+          filename: "compiler.ts",
+          presets: [["typescript", { onlyRemoveTypeImports: true }]],
+        }).code;
+        const getFn = new Function(`${transpiled}\nreturn compileAiFragment;`);
+        return getFn();
+      }
+
+      const compileAiFragment = await loadCompiler();
+
+      let root = null;
+      async function compileAndRender() {
+        try {
+          statusEl.textContent = "编译中...";
+          const name = componentNameEl.value || "Example";
+          const { code, warnings } = compileAiFragment(dslEl.value, { componentName: name });
+          compiledEl.textContent = code;
+          if (warnings.length) statusEl.textContent = warnings.join(" | "); else statusEl.textContent = "";
+
+          // Strip imports/exports for runtime
+          const fnNameMatch = code.match(/export default function\s+([A-Za-z0-9_]+)/);
+          const fnName = fnNameMatch ? fnNameMatch[1] : "Example";
+          const runtime = code
+            .replace(/^import[^\n]*\n/gm, "")
+            .replace(/export default function\s+([A-Za-z0-9_]+)/, "function $1");
+
+          const withScope = `\nconst { Mafs, Coordinates, Plot, Line, Debug, Transform, Point, Circle, Ellipse, Polygon, Polyline, Vector, Text, Image, LaTeX, MovablePoint, MovablePointDisplay, useMovable, useMovablePoint, useStopwatch, vec, Theme } = mafs;\n${runtime}`;
+          const transpiled = Babel.transform(withScope, {
+            filename: "runtime.tsx",
+            presets: [["react", { runtime: "classic" }], ["typescript", { onlyRemoveTypeImports: true }]],
+          }).code;
+
+          const factory = new Function("React", "mafs", "derivative", `return (function(){\n${transpiled}\nreturn ${fnName};\n})();`);
+          const Component = factory(React, mafs, derivative);
+
+          if (root) root.unmount();
+          root = ReactDOMClient.createRoot(mountEl);
+          root.render(React.createElement(Component));
+          statusEl.textContent = "已渲染";
+        } catch (e) {
+          statusEl.textContent = `错误: ${e && e.message ? e.message : e}`;
+          console.error(e);
+        }
+      }
+
+      btn.addEventListener("click", compileAndRender);
+      dslEl.addEventListener("input", debounce(compileAndRender, 400));
+      componentNameEl.addEventListener("input", debounce(compileAndRender, 400));
+
+      function debounce(fn, ms) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; }
+
+      // --- Default snippet
+      dslEl.value = `
+<Mafs.Config height={320} pan zoom />
+<Coordinates.Cartesian />
+
+<Plot.OfX y={Math.sin} color={Theme.blue} />
+<Plot.OfY x="2/(1+exp(-y))-1" color={Theme.pink} />
+
+<useMovablePoint id="p1" initial={[0,0]} constrain="vertical" color={Theme.yellow} />
+<Circle center="$p1" radius={0.4} />
+<Text x="$p1.x" y="$p1.y" attach="e">P1</Text>
+
+{/* 隐式曲线示例（单位圆） */}
+<Plot.Implicit id="G" f="x^2 + y^2 - 1" color={Theme.red} />
+`;
+
+      compileAndRender();
+    </script>
+  </body>
+  </html>
+
+

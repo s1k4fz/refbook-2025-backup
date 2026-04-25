@@ -1,0 +1,23 @@
+import { OfX } from "./Plot/OfX"
+import { OfY } from "./Plot/OfY"
+import { Parametric } from "./Plot/Parametric"
+import { VectorField } from "./Plot/VectorField"
+import { Inequality } from "./Plot/Inequality"
+import { Implicit } from "./Plot/Implicit"
+
+export const Plot = {
+  OfX,
+  OfY,
+  Parametric,
+  VectorField,
+  Inequality,
+  Implicit,
+}
+
+import type { InequalityProps } from "./Plot/Inequality"
+import type { ImplicitProps } from "./Plot/Implicit"
+import type { OfXProps } from "./Plot/OfX"
+import type { OfYProps } from "./Plot/OfY"
+import type { ParametricProps } from "./Plot/Parametric"
+import type { VectorFieldProps } from "./Plot/VectorField"
+export type { InequalityProps, ImplicitProps, OfXProps, OfYProps, ParametricProps, VectorFieldProps }
