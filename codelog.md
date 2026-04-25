@@ -819,3 +819,57 @@ src/shared/rdsl/
 - `runtime/renderer.applyOps`：暴露增量操作应用接口，支持 `add-node/remove-node/set-attr/remove-attr`；变更后重建 `<let>/<function>` 作用域并重绘；
 - `README.md`：补充流式应用方法与错误/降级策略；
 - 回归建议：构建“函数+点+切线+面积+向量”场景，并流式应用操作序列（新增点→改属性→加切线→更新文本）。
+
+### 2026-04-25 - 自由画板请求超时与外部网络依赖排查
+**问题描述**:
+- 自由画板输入内容后显示 `【错误】Request timed out.`，同时控制台出现仪表盘一言 API 的 `ERR_CONNECTION_CLOSED` 日志。
+- 根因区分：一言请求是仪表盘启动时的外部 API 失败，非自由画板工作流根因；自由画板错误来自 Python 桥接层转发的模型网关请求超时。
+
+**修复内容**:
+- `TeacherAI.vue`：将 Babel 编译器改为使用项目本地 `@babel/standalone` 依赖，移除对 `https://unpkg.com` 的运行时依赖。
+- `TeacherAI.vue`：收到工作流错误事件后立即恢复输入状态，避免错误后输入框长时间保持禁用。
+- `bridge_json.py`：为 `Runner.run_streamed` 添加 `RunConfig(tracing_disabled=True)`，减少无关 tracing 网络请求。
+- `bridge_json.py`：将模型超时异常转换为中文提示，引导检查网络、代理、模型网关配置与额度状态。
+- `bridge_json.py`：停止向前端转发原始 `response.reasoning_text.delta`，避免自由画板聊天区暴露和刷屏内部推理过程。
+- `api_loader.py`：为 OpenRouter/OpenAI 兼容客户端设置更长的连接与读取超时，避免 Agents SDK 默认连接超时在 TLS 握手阶段提前失败。
+- `Dashboard.vue`：启动时不再自动请求一言外部 API，默认显示本地文案，避免干扰自由画板问题排查。
+
+**验证建议**:
+- 重启 `npm run dev` 后进入自由画板输入题目；已用同一桥接脚本验证加长超时后可收到模型流式事件。若仍提示模型服务超时，重点检查 `workflows/config/api_config.json` 中的 provider、base_url、模型可用性、账户额度以及本机代理。
+
+### 2026-04-25 - GitHub 上传前文档与忽略规则整理
+**目标**:
+- 为仓库上传 GitHub 前补充清晰 README，说明 Electron/Vue 前端、Python Agents 工作流与 Mafs DSL 画板的整体架构。
+- 排除本地环境、密钥配置和非代码资料，避免把聊天记录、会议记录、开发文档、虚拟环境和 Vite 缓存上传到远端。
+
+**修复内容**:
+- `README.md`：重写项目介绍、功能特性、技术栈、目录结构、启动步骤、模型配置和 GitHub 上传注意事项。
+- `.gitignore`：新增 `.venv/`、`src/renderer/.vite/`、`.cursor/`、真实 `api_config.json`、聊天/会议/开发文档、`refbook-ai/` 等忽略规则。
+- `.gitignore`：补充忽略 vendored 目录中的 docs/examples/tests/e2e 等资料资产，仅保留运行所需源码。
+- `.eslintignore`：新增本地依赖、构建产物、Vite 缓存和 Mafs 构建目录，避免 lint 扫描生成物。
+- `api_config.example.json`：新增无密钥示例配置，用于公开仓库中的配置模板。
+- `main.js` / `Bookshelf.vue`：清理 ESLint 阻断项，确保源码检查可通过。
+
+**验证建议**:
+- 上传前运行 `git status --short`，确认 `.venv/`、`src/renderer/.vite/`、真实 `api_config.json` 和非代码资料不再出现在待提交列表中；已运行 `npx eslint src --ext .js,.vue --no-fix` 与 `git diff --check`。
+
+### 2026-04-25 - README 项目背景与许可协议调整
+**目标**:
+- 将 README 说明调整为 2025 年秋天的实验性玩具项目，强调当前正在以该原型为灵感开发新项目，因此公开归档老版本源码。
+- 移除 MIT 许可表达，改为非商业源码可用许可，避免他人直接复制、搬运或商用。
+
+**修复内容**:
+- `README.md`：新增项目背景说明，更新许可章节，明确该仓库不是 MIT 许可。
+- `LICENSE`：新增自定义非商业源码可用许可，允许阅读、学习、本地运行和非商业实验，禁止商用、去署名、闭源搬运或直接用于竞品/模板/服务。
+- `package.json` / `package-lock.json`：将根项目 license 从 `MIT` 改为 `SEE LICENSE IN LICENSE`。
+
+### 2026-04-25 - 许可协议调整为非商业源码可用
+**目标**:
+- 将许可从“几乎完全禁止复用”的 all-rights-reserved 状态调整为更折中的非商业源码可用协议。
+- 允许阅读、学习、本地运行、非商业实验与带署名的非商业 fork，同时禁止商用、去署名、闭源搬运和直接包装成竞品/模板/服务。
+- README 不再专门展示许可章节，避免项目介绍中过度强调协议条款。
+
+**修复内容**:
+- `LICENSE`：改为 `Refbook Non-Commercial Source-Available License`。
+- `README.md`：移除专门的许可章节，保留标准 `LICENSE` 文件承载协议内容。
+- `package.json` / `package-lock.json`：license 字段改为 `SEE LICENSE IN LICENSE`。

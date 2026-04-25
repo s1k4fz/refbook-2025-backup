@@ -1,0 +1,45 @@
+Refbook Non-Commercial Source-Available License
+
+Copyright (c) 2025 Refbook Project contributors.
+
+This repository is published for reading, learning, historical reference,
+technical discussion, and non-commercial experimentation.
+
+You may:
+
+1. view, study, and run the source code locally;
+2. modify the source code for personal, educational, research, or other
+   non-commercial purposes;
+3. share small excerpts for discussion, review, teaching, or commentary, with
+   attribution to this repository;
+4. fork the repository for non-commercial experimentation, provided that this
+   license notice remains intact.
+
+You may not, without explicit written permission from the copyright holder:
+
+1. use the project, its source code, UI, prompts, workflows, or architecture in
+   a commercial product or service;
+2. sell, license, sublicense, rent, host, or provide the project as a paid or
+   monetized offering;
+3. remove attribution, remove this license notice, or present the project as
+   your own original work;
+4. publish a substantially copied version of the project as an app, SaaS,
+   product, template, starter kit, or competing service;
+5. use the project to train, fine-tune, or build a commercial code-generation
+   or product-generation dataset without explicit permission.
+
+"Commercial" includes any use intended for revenue, paid services,
+advertising-supported products, internal business operations, venture-backed
+product development, client work, or other business advantage.
+
+Third-party dependencies, vendored third-party source code, and external assets
+remain governed by their own licenses. This license only applies to the
+Refbook-specific code, product design, documentation, prompts, workflows, and
+other original materials in this repository.
+
+This license is intentionally more restrictive than MIT, but it is not a
+complete prohibition on use: non-commercial learning, tinkering, and research
+are welcome.
+
+For commercial use or broader reuse, contact the repository owner for a
+separate license.

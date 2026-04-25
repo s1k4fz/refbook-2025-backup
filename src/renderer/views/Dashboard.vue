@@ -254,7 +254,7 @@
 </template>
 
 <script>
-import { reactive, ref, onMounted, onUnmounted, computed, watch, nextTick, onActivated } from 'vue'
+import { reactive, ref, onMounted, onUnmounted, computed, nextTick, onActivated } from 'vue'
 import { useRouter } from 'vue-router'
 import WindowControls from '../components/WindowControls.vue'
 
@@ -484,7 +484,7 @@ export default {
           }, 300)
         })
         .catch(err => {
-          console.error('获取一言失败，尝试使用备用API:', err)
+          console.warn('获取一言失败，尝试使用备用API:', err)
           
           // 尝试使用备用API
           fetch(`https://international.v1.hitokoto.cn/?encode=json&c=i&c=d&c=k&t=${timestamp}-${randomParam}`)
@@ -505,7 +505,7 @@ export default {
             })
             .catch(backupErr => {
               // 所有方法都失败，使用默认文本
-              console.error('备用API也失败，使用默认文本:', backupErr)
+              console.warn('备用API也失败，使用默认文本:', backupErr)
               setTimeout(() => {
                 hitokotoText.value = '每一天都是新的开始'
               }, 300)
@@ -573,8 +573,7 @@ export default {
 
     onMounted(() => {
       initHitokotoCategories()
-      // 初始获取一言
-      fetchHitokoto()
+      // 桌面端默认使用本地文案，避免启动时因外部 API 不可达产生干扰性网络错误。
     })
 
     return {

@@ -12,6 +12,7 @@ from ..tools.lines_tools import line_point_slope, line_through_points
 from ..tools.circle_tool import draw_circle_dsl
 from ..tools.plot_tool import draw_function, draw_implicit
 from ..tools.polygon_tool import draw_polygon
+from ..tools.tangent_tool import line_tangent
 
 
 def make_solver_agent() -> Agent[WorkflowContext]:
@@ -70,6 +71,7 @@ def make_solver_agent() -> Agent[WorkflowContext]:
             draw_function,
             draw_implicit,
             draw_polygon,
+            line_tangent,
         ],
         model_settings=ModelSettings(),
     )

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
 
+import httpx
 from agents import Agent, ModelSettings, OpenAIResponsesModel
 from openai import AsyncOpenAI
 
@@ -18,6 +19,9 @@ class ProviderConfig:
     api_mode: str  # "responses" | "chat_completions"
     alt_urls: List[str]
     extra_headers: Dict[str, str]
+    request_timeout_seconds: float
+    connect_timeout_seconds: float
+    max_retries: int
 
 
 def load_provider(config_path: Path) -> ProviderConfig:
@@ -32,6 +36,25 @@ def load_provider(config_path: Path) -> ProviderConfig:
         api_mode=p.get("api_mode", "responses"),
         alt_urls=p.get("alt_urls", []),
         extra_headers=p.get("extra_headers", {}),
+        request_timeout_seconds=float(p.get("request_timeout_seconds", 180)),
+        connect_timeout_seconds=float(p.get("connect_timeout_seconds", 30)),
+        max_retries=int(p.get("max_retries", 1)),
+    )
+
+
+def create_openai_client(provider: ProviderConfig) -> AsyncOpenAI:
+    timeout = httpx.Timeout(
+        provider.request_timeout_seconds,
+        connect=provider.connect_timeout_seconds,
+        read=provider.request_timeout_seconds,
+        write=provider.connect_timeout_seconds,
+        pool=provider.connect_timeout_seconds,
+    )
+    return AsyncOpenAI(
+        api_key=provider.api_key,
+        base_url=provider.base_url,
+        timeout=timeout,
+        max_retries=provider.max_retries,
     )
 
 
@@ -43,7 +66,7 @@ def apply_provider_to_agent(agent: Agent, provider: ProviderConfig) -> None:
     """
 
     if provider.api_mode == "responses":
-        client = AsyncOpenAI(api_key=provider.api_key, base_url=provider.base_url)
+        client = create_openai_client(provider)
         agent.model = OpenAIResponsesModel(model=provider.default_model, openai_client=client)
         # 直接替换为“最小”设置，避免向第三方发送不被支持的参数（如 temperature/top_p）。
         agent.model_settings = ModelSettings(
@@ -51,7 +74,7 @@ def apply_provider_to_agent(agent: Agent, provider: ProviderConfig) -> None:
         )
     else:
         # Chat Completions 模式（兼容性更好，支持流式）
-        client = AsyncOpenAI(api_key=provider.api_key, base_url=provider.base_url)
+        client = create_openai_client(provider)
         from agents import OpenAIChatCompletionsModel
 
         agent.model = OpenAIChatCompletionsModel(model=provider.default_model, openai_client=client)

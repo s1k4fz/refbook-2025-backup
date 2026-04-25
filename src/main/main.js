@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, ipcMain } = require('electron')
 const path = require('path')
 const { spawn } = require('child_process')
+const fs = require('fs')
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
 
 // 保持对窗口对象的全局引用，如果不这样做，窗口将自动关闭
@@ -238,11 +239,69 @@ function setupWindowListeners(window) {
 } 
 
 // ============ 工作流对接（JSON 行流式桥接） ============
+function findExecutableInPath(candidates) {
+  const pathEnv = process.env.PATH || ''
+  const pathDirs = pathEnv.split(path.delimiter).filter(Boolean)
+  const extraDirs = []
+  if (process.platform === 'darwin' || process.platform === 'linux') {
+    extraDirs.push('/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin')
+  }
+  const allDirs = [...pathDirs, ...extraDirs]
+  for (const dir of allDirs) {
+    for (const base of candidates) {
+      const full = path.join(dir, base)
+      try {
+        if (fs.existsSync(full)) return full
+      } catch (_) {
+        // 忽略不可访问的 PATH 项，继续尝试下一个候选路径。
+      }
+    }
+  }
+  return null
+}
+
+function resolvePythonCommand() {
+  // 1. 优先检查项目内 openai-agents-python-main 2/.venv 下的 Python
+  //    注意：Mac/Linux 是 .venv/bin/python，Windows 是 .venv/Scripts/python.exe
+  const root = path.resolve(__dirname, '../../')
+  const venvPath = path.join(root, 'openai-agents-python-main 2', '.venv')
+  const venvPythonUnix = path.join(venvPath, 'bin', 'python')
+  const venvPythonWin = path.join(venvPath, 'Scripts', 'python.exe')
+
+  if (fs.existsSync(venvPythonUnix)) {
+    console.log('[resolvePythonCommand] Using venv python:', venvPythonUnix)
+    return venvPythonUnix
+  }
+  if (fs.existsSync(venvPythonWin)) {
+    console.log('[resolvePythonCommand] Using venv python:', venvPythonWin)
+    return venvPythonWin
+  }
+
+  // 2. 检查环境变量 PYTHON
+  const envPy = process.env.PYTHON
+  if (envPy && envPy.trim()) {
+    const candidate = envPy.trim()
+    if (path.isAbsolute(candidate)) {
+      if (fs.existsSync(candidate)) return candidate
+    } else {
+      const foundEnv = findExecutableInPath([candidate])
+      if (foundEnv) return foundEnv
+    }
+  }
+  const foundPy3 = findExecutableInPath(['python3'])
+  if (foundPy3) return foundPy3
+  const foundPy = findExecutableInPath(['python'])
+  if (foundPy) return foundPy
+  return null
+}
+
 function ensureKillWorkflow() {
   if (workflowProc) {
     try {
       workflowProc.kill('SIGTERM')
-    } catch (e) {}
+    } catch (e) {
+      // 子进程可能已经退出，确保本地引用仍会被清理。
+    }
     workflowProc = null
   }
 }
@@ -255,13 +314,29 @@ ipcMain.handle('workflow-start', async (_e, { problem }) => {
     const root = path.resolve(__dirname, '../../')
     const bridgePath = path.join(root, 'openai-agents-python-main 2', 'workflows', 'pipeline', 'bridge_json.py')
 
-    // 选择 python 可执行（优先使用系统 python）
-    const pythonCmd = process.env.PYTHON || 'python'
+    // 解析 Python 可执行（优先 python3，尊重环境变量 PYTHON）
+    const pythonCmd = resolvePythonCommand()
+    if (!pythonCmd) {
+      const message = '未找到可用的 Python 解释器。请安装 Python 3 并确保其在 PATH 中，或设置环境变量 PYTHON 指向可执行文件（如 /usr/bin/python3 或 /opt/homebrew/bin/python3）。'
+      console.error(message)
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('workflow-event', { type: 'error', message })
+      }
+      return { ok: false, message }
+    }
 
     workflowProc = spawn(pythonCmd, [bridgePath, problem], {
       cwd: path.join(root, 'openai-agents-python-main 2'),
       env: { ...process.env },
       stdio: ['ignore', 'pipe', 'pipe']
+    })
+
+    workflowProc.on('error', (err) => {
+      const msg = `工作流进程启动失败: ${err && err.message ? err.message : String(err)}`
+      console.error('[workflow:error]', err)
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('workflow-event', { type: 'error', message: msg })
+      }
     })
 
     workflowProc.stdout.setEncoding('utf-8')

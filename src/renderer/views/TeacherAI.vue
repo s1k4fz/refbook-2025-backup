@@ -173,6 +173,7 @@
 
 <script>
 import { ref, reactive, onMounted, nextTick } from 'vue'
+import * as BabelStandalone from '@babel/standalone'
 import WindowControls from '../components/WindowControls.vue'
 // 引入 Mafs 核心样式（提供 CSS 变量、touch-action: none 等）
 import 'mafs/core.css'
@@ -206,6 +207,15 @@ export default {
     let depsPromise = null
     let depsLoaded = false
 
+    const getBabelCompiler = () => {
+      const compiler = window.Babel || BabelStandalone
+      if (!compiler?.transform) {
+        throw new Error('Babel 编译器未就绪')
+      }
+      window.Babel = compiler
+      return compiler
+    }
+
     // 完全按照本地依赖加载（避免多份 React），仅保留编译器 fetch 使用 /mafs-main 映射
     const loadDependencies = async () => {
       try {
@@ -235,7 +245,7 @@ export default {
 
         const tsSource = await response.text()
         const tsPatched = tsSource.replace(/^export\s+/gm, '')
-        const transpiled = window.Babel.transform(tsPatched, {
+        const transpiled = getBabelCompiler().transform(tsPatched, {
           filename: 'compiler.ts',
           presets: [['typescript', { onlyRemoveTypeImports: true }]]
         }).code
@@ -257,14 +267,8 @@ export default {
     const ensureDependencies = async () => {
       if (depsLoaded && compileAiFragment && React && mafs) return true
       if (!depsPromise) {
-        // 确保 Babel 存在再加载依赖
         depsPromise = (async () => {
-          if (!window.Babel) {
-            const script = document.createElement('script')
-            script.src = 'https://unpkg.com/@babel/standalone/babel.min.js'
-            document.head.appendChild(script)
-            await new Promise((resolve) => { script.onload = resolve })
-          }
+          getBabelCompiler()
           const ok = await loadDependencies()
           return ok
         })()
@@ -272,21 +276,6 @@ export default {
       const ok = await depsPromise
       return ok
     }
-     
-     // 辅助函数：加载脚本
-     const loadScript = (src) => {
-       return new Promise((resolve, reject) => {
-         if (document.querySelector(`script[src="${src}"]`)) {
-           resolve()
-           return
-         }
-         const script = document.createElement('script')
-         script.src = src
-         script.onload = resolve
-         script.onerror = reject
-         document.head.appendChild(script)
-       })
-     }
     
      // 完全按照 playground-lite 的渲染方式
     const compileAndRender = async (dslCode) => {
@@ -314,7 +303,7 @@ export default {
         const heightPx = mountEl && mountEl.clientHeight ? mountEl.clientHeight : 360
         let dslToCompile = dslCode
         if (/<\s*Mafs\.Config\b/.test(dslToCompile)) {
-          dslToCompile = dslToCompile.replace(/<\s*Mafs\.Config\b([^\/>]*)\/>/, (_m, attrs) => {
+          dslToCompile = dslToCompile.replace(/<\s*Mafs\.Config\b([^/>]*)\/>/, (_m, attrs) => {
             const cleaned = String(attrs)
               .replace(/\sheight=\{[^}]*\}/, '')
               .replace(/\sheight="[^"]*"/, '')
@@ -365,7 +354,7 @@ export default {
         if (withScope !== withScopeGuarded) {
           console.info('[DSL] 运行期 Math 前缀修正已应用')
         }
-        const transpiled = window.Babel.transform(withScopeGuarded, {
+        const transpiled = getBabelCompiler().transform(withScopeGuarded, {
            filename: 'runtime.tsx',
            presets: [['react', { runtime: 'classic' }], ['typescript', { onlyRemoveTypeImports: true }]]
          }).code
@@ -623,6 +612,9 @@ export default {
             activeAnswerId.value = null
           } else if (t === 'error') {
             appendMessage('ai', `【错误】${evt.message || ''}`)
+            isAiTyping.value = false
+            activeThinkingId = null
+            activeAnswerId.value = null
           } else if (t === 'done') {
             // 流程结束，明确关闭“输入中”状态
             isAiTyping.value = false

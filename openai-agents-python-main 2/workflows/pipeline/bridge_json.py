@@ -23,10 +23,21 @@ except Exception:
     pass
 
 
+def format_error_message(error: Exception) -> str:
+    raw = str(error).strip() or error.__class__.__name__
+    error_name = error.__class__.__name__.lower()
+    if "timeout" in error_name or "timed out" in raw.lower():
+        return (
+            "模型服务请求超时。请检查网络/代理是否能访问当前模型网关，"
+            "或稍后重试；如果持续出现，请在 workflows/config/api_config.json 中确认 base_url、模型和额度状态。"
+        )
+    return raw
+
+
 async def main_async(problem: str) -> None:
     # 延迟导入，避免路径污染；同时尽量以 JSON 错误返回而不是抛出栈
     try:
-        from agents import Runner  # type: ignore
+        from agents import Runner, RunConfig  # type: ignore
         from agents.memory import SQLiteSession  # type: ignore
         from workflows.agents.context import WorkflowContext  # type: ignore
         from workflows.agents.solver_agent import make_solver_agent  # type: ignore
@@ -49,46 +60,53 @@ async def main_async(problem: str) -> None:
 
     session = SQLiteSession(session_id="bridge-session")
 
-    stream = Runner.run_streamed(agent, problem, context=context, session=session)
+    stream = Runner.run_streamed(
+        agent,
+        problem,
+        context=context,
+        session=session,
+        run_config=RunConfig(tracing_disabled=True),
+    )
 
-    async for event in stream.stream_events():
-        try:
-            # 语义事件（工具调用/输出）
-            name = getattr(event, "name", None)
-            if name == "tool_called":
-                tool_item = getattr(event, "item", None)
-                tool_name = getattr(getattr(tool_item, "raw_item", None), "name", None)
-                if tool_name:
-                    print(json.dumps({"type": "tool_called", "tool": tool_name}, ensure_ascii=False), flush=True)
-                continue
-            elif name == "tool_output":
-                tool_out = getattr(event, "item", None)
-                output = getattr(tool_out, "output", None)
-                if isinstance(output, str):
-                    print(json.dumps({"type": "tool_output", "output": output}, ensure_ascii=False), flush=True)
-                continue
+    try:
+        async for event in stream.stream_events():
+            try:
+                # 语义事件（工具调用/输出）
+                name = getattr(event, "name", None)
+                if name == "tool_called":
+                    tool_item = getattr(event, "item", None)
+                    tool_name = getattr(getattr(tool_item, "raw_item", None), "name", None)
+                    if tool_name:
+                        print(json.dumps({"type": "tool_called", "tool": tool_name}, ensure_ascii=False), flush=True)
+                    continue
+                elif name == "tool_output":
+                    tool_out = getattr(event, "item", None)
+                    output = getattr(tool_out, "output", None)
+                    if isinstance(output, str):
+                        print(json.dumps({"type": "tool_output", "output": output}, ensure_ascii=False), flush=True)
+                    continue
 
-            # 底层模型流式事件（增量输出/推理等）
-            data = getattr(event, "data", None)
-            ev_type = getattr(data, "type", None)
-            if ev_type in (
-                "response.output_text.delta",
-                "response.reasoning_text.delta",
-                "response.reasoning_summary_text.delta",
-                "response.function_call_arguments.delta",
-            ):
-                delta = getattr(data, "delta", None)
-                if delta:
-                    print(json.dumps({"type": ev_type, "delta": delta}, ensure_ascii=False), flush=True)
-                continue
+                # 底层模型流式事件（增量输出/推理等）
+                data = getattr(event, "data", None)
+                ev_type = getattr(data, "type", None)
+                if ev_type in (
+                    "response.output_text.delta",
+                    "response.reasoning_summary_text.delta",
+                ):
+                    delta = getattr(data, "delta", None)
+                    if delta:
+                        print(json.dumps({"type": ev_type, "delta": delta}, ensure_ascii=False), flush=True)
+                    continue
 
-            # 完成事件
-            if getattr(event, "type", "") == "response.completed":
-                final = stream.final_output or ""
-                print(json.dumps({"type": "response.completed", "final": final}, ensure_ascii=False), flush=True)
-                continue
-        except Exception as e:  # 保底输出错误，避免中断
-            print(json.dumps({"type": "error", "message": str(e)}, ensure_ascii=False), flush=True)
+                # 完成事件
+                if getattr(event, "type", "") == "response.completed":
+                    final = stream.final_output or ""
+                    print(json.dumps({"type": "response.completed", "final": final}, ensure_ascii=False), flush=True)
+                    continue
+            except Exception as e:  # 保底输出错误，避免中断
+                print(json.dumps({"type": "error", "message": format_error_message(e)}, ensure_ascii=False), flush=True)
+    except Exception as e:
+        print(json.dumps({"type": "error", "message": format_error_message(e)}, ensure_ascii=False), flush=True)
 
     # 流结束
     print(json.dumps({"type": "done"}, ensure_ascii=False), flush=True)
@@ -110,7 +128,7 @@ def main() -> None:
         pass
     except Exception as e:
         # 顶层兜底，避免把 Python 栈直接暴露给上游
-        print(json.dumps({"type": "error", "message": str(e)}, ensure_ascii=False))
+        print(json.dumps({"type": "error", "message": format_error_message(e)}, ensure_ascii=False))
         print(json.dumps({"type": "done"}, ensure_ascii=False))
 
 

@@ -129,7 +129,7 @@
 </template>
 
 <script>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import WindowControls from '../components/WindowControls.vue'
 
 export default {

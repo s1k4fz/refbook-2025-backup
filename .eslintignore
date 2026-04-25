@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+dist/
+dist-renderer/
+build/
+src/renderer/.vite/
+src/renderer/public/mafs.browser.js
+src/renderer/public/dsl/compiler.js
+mafs-main/build/
